@@ -202,6 +202,11 @@ def still_playing(info):
 			return False
 	return True
 
+def get_last_track_file():
+	moc_data_dir = get_moc_data_dir()
+	os.makedirs(moc_data_dir, exist_ok=True)
+	return os.path.join(moc_data_dir, "last_track")
+
 def submit_to_lastfm(info):
 	lastfmsubmit = [
 			"/usr/local/lib/lastfmsubmitd/lastfmsubmit",
@@ -266,8 +271,7 @@ def run_submitter():
 					index += 1
 					if options.filename in line:
 						break
-		os.makedirs(moc_data_dir, exist_ok=True)
-		with open(os.path.join(moc_data_dir, "last_track"), "w") as f:
+		with open(get_last_track_file(), "w") as f:
 			f.write(options.filename + "\n")
 			f.write(str(index) + "\n")
 
@@ -278,6 +282,8 @@ def run_submitter():
 	decoded_info = decode_info(original_info)
 	if wait_until_song_is_half_played(original_info):
 		submit_to_lastfm(decoded_info)
+		with open(get_last_track_file(), "a+") as f:
+			f.write("submitted\n")
 		exit(0)
 	else:
 		exit(1)
